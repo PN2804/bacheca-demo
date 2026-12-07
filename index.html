@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bacheca Amministrazione</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f2f4f8;
+  margin: 0;
+  padding: 30px;
+}
+.container {
+  max-width: 900px;
+  margin: auto;
+}
+h1 { color: #23395d; }
+.cards {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+.card {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  flex: 1;
+  min-width: 130px;
+}
+.number {
+  font-size: 30px;
+  font-weight: bold;
+}
+form, .task {
+  background: white;
+  padding: 15px;
+  margin-top: 15px;
+  border-radius: 10px;
+}
+input {
+  padding: 10px;
+  margin: 5px;
+  max-width: 90%;
+}
+button {
+  padding: 10px 15px;
+  border: 0;
+  border-radius: 6px;
+  background: #2457a6;
+  color: white;
+  cursor: pointer;
+}
+.done { background: #dff3e5; }
+</style>
+</head>
+<body>
+<div class="container">
+<h1>📋 Bacheca Amministrazione</h1>
+<p>Gestione delle attività del team</p>
+
+<div class="cards">
+  <div class="card">
+    <div class="number" id="total">0</div>
+    Attività totali
+  </div>
+  <div class="card">
+    <div class="number" id="completed">0</div>
+    Completate
+  </div>
+  <div class="card">
+    <div class="number" id="pending">0</div>
+    Da completare
+  </div>
+</div>
+
+<form id="taskForm">
+  <h3>Nuova attività</h3>
+  <input id="taskName" placeholder="Descrizione attività" required>
+  <input id="responsible" placeholder="Responsabile" required>
+  <button type="submit">Aggiungi attività</button>
+</form>
+
+<h2>Elenco attività</h2>
+<div id="tasks"></div>
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("tasks") || "[]");
+
+function save() {
+  localStorage.setItem("tasks", JSON.stringify(tasks));
+  render();
+}
+
+function render() {
+  document.getElementById("total").textContent = tasks.length;
+  document.getElementById("completed").textContent =
+    tasks.filter(t => t.done).length;
+  document.getElementById("pending").textContent =
+    tasks.filter(t => !t.done).length;
+
+  document.getElementById("tasks").innerHTML = "";
+
+  tasks.forEach((task, index) => {
+    const div = document.createElement("div");
+    div.className = "task" + (task.done ? " done" : "");
+
+    const title = document.createElement("strong");
+    title.textContent = task.name;
+
+    const owner = document.createElement("p");
+    owner.textContent = "Responsabile: " + task.owner;
+
+    const status = document.createElement("p");
+    status.textContent = task.done ? "Completata" : "Da completare";
+
+    const complete = document.createElement("button");
+    complete.textContent = task.done ? "Riapri" : "Completa";
+    complete.onclick = () => {
+      tasks[index].done = !tasks[index].done;
+      save();
+    };
+
+    const remove = document.createElement("button");
+    remove.textContent = "Elimina";
+    remove.style.marginLeft = "8px";
+    remove.onclick = () => {
+      tasks.splice(index, 1);
+      save();
+    };
+
+    div.append(title, owner, status, complete, remove);
+    document.getElementById("tasks").appendChild(div);
+  });
+}
+
+document.getElementById("taskForm").onsubmit = function(e) {
+  e.preventDefault();
+  tasks.push({
+    name: document.getElementById("taskName").value,
+    owner: document.getElementById("responsible").value,
+    done: false
+  });
+  this.reset();
+  save();
+};
+
+render();
+</script>
+</body>
+</html>
